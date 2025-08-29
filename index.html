@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Adventure Chooser</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        .heart-beat {
+            animation: pulse 1.5s ease infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-100 to-purple-200 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden transition-all duration-500">
+        <!-- Initial Screen -->
+        <div id="initial-screen" class="p-8 text-center">
+            <div class="floating mb-6">
+                <i class="fas fa-heart text-pink-500 text-6xl heart-beat"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-purple-800 mb-4">Would you like to go on a date Zana?</h1>
+            <p class="text-gray-600 mb-8">Let's make some wonderful memories together!</p>
+            <div class="flex flex-col space-y-4">
+                <button id="yes-btn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105">
+                    Yes, absolutely! <i class="fas fa-heart ml-2"></i>
+                </button>
+                <button id="no-btn" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-full transition-all">
+                    Maybe next time
+                </button>
+            </div>
+        </div>
+
+        <!-- Yes Response Screen -->
+        <div id="yes-screen" class="hidden p-8 text-center">
+            <div class="mb-6">
+                <i class="fas fa-glass-cheers text-purple-500 text-6xl mb-4"></i>
+                <h2 class="text-2xl font-bold text-purple-800 mb-2">Yay! Let's go on an adventure!</h2>
+                <p class="text-gray-600">I'll pick a special place for us...</p>
+            </div>
+            <div class="bg-purple-50 rounded-xl p-6 mb-6">
+                <div id="venue-display" class="min-h-24 flex items-center justify-center">
+                    <p class="text-gray-500 italic">Your surprise venue will appear here</p>
+                </div>
+            </div>
+            <button id="choose-venue" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105 mb-4">
+                <i class="fas fa-random mr-2"></i> Pick a Venue
+            </button>
+            <button id="reset-btn" class="text-purple-600 hover:text-purple-800 font-medium py-2 px-4 rounded-full transition-all">
+                Start Over
+            </button>
+        </div>
+
+        <!-- No Response Screen -->
+        <div id="no-screen" class="hidden p-8 text-center">
+            <div class="mb-6">
+                <i class="fas fa-sad-tear text-gray-400 text-6xl mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-700 mb-2">Aww, that's okay Zana i am Shy too</h2>
+                <p class="text-gray-600">I'll be here when you're ready</p>
+            </div>
+            <button id="change-mind-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105">
+                Actually, I changed my mind!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const initialScreen = document.getElementById('initial-screen');
+            const yesScreen = document.getElementById('yes-screen');
+            const noScreen = document.getElementById('no-screen');
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const chooseVenueBtn = document.getElementById('choose-venue');
+            const resetBtn = document.getElementById('reset-btn');
+            const changeMindBtn = document.getElementById('change-mind-btn');
+            const venueDisplay = document.getElementById('venue-display');
+            
+            // Date venues
+            const venues = [
+               
+                { name: "Cozy Coffee Date <br> 44 Stanley", icon: "fa-coffee", desc: "At the After cafe they have amazing pastries" },
+                { name: "Museum Exploration", icon: "fa-landmark", desc: "The Museum Africa Newtown looks fascinating" },
+                { name: "Picnic in the Park", icon: "fa-tree", desc: "With a basket full of your favorite snacks" },
+              
+            ];
+
+            // Event listeners
+            yesBtn.addEventListener('click', function() {
+                initialScreen.classList.add('hidden');
+                yesScreen.classList.remove('hidden');
+                createConfetti();
+            });
+
+            noBtn.addEventListener('click', function() {
+                initialScreen.classList.add('hidden');
+                noScreen.classList.remove('hidden');
+            });
+
+            chooseVenueBtn.addEventListener('click', function() {
+                const randomVenue = venues[Math.floor(Math.random() * venues.length)];
+                venueDisplay.innerHTML = `
+                    <div class="text-center">
+                        <i class="fas ${randomVenue.icon} text-purple-500 text-4xl mb-3"></i>
+                        <h3 class="text-xl font-bold text-purple-800">${randomVenue.name}</h3>
+                        <p class="text-gray-600 mt-2">${randomVenue.desc}</p>
+                    </div>
+                `;
+                createConfetti();
+            });
+
+            resetBtn.addEventListener('click', function() {
+                yesScreen.classList.add('hidden');
+                initialScreen.classList.remove('hidden');
+                venueDisplay.innerHTML = '<p class="text-gray-500 italic">Your surprise venue will appear here</p>';
+            });
+
+            changeMindBtn.addEventListener('click', function() {
+                noScreen.classList.add('hidden');
+                initialScreen.classList.remove('hidden');
+            });
+
+            // Confetti effect
+            function createConfetti() {
+                const colors = ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa'];
+                
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = -10 + 'px';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    
+                    const animationDuration = Math.random() * 3 + 2;
+                    confetti.style.animation = `fall ${animationDuration}s linear forwards`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // Animation
+                    setTimeout(() => {
+                        confetti.style.opacity = '1';
+                        confetti.style.top = '100vh';
+                        confetti.style.left = parseFloat(confetti.style.left) + (Math.random() - 0.5) * 200 + 'px';
+                    }, 10);
+                    
+                    // Remove after animation
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, animationDuration * 1000);
+                }
+                
+                // Add fall animation to style
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    @keyframes fall {
+                        to {
+                            transform: translateY(100vh) rotate(360deg);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        });
+    </script>
+</body>
+</html>
